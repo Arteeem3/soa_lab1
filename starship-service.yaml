@@ -1,0 +1,187 @@
+openapi: 3.0.4
+info:
+  title: Starship API
+  version: 1.0.0
+  description: API для дополнительных операций высадки космодесантников с кораблей, реализуемых через вызов API первого сервиса (SpaceMarine).
+
+servers:
+  - url: https://localhost:8081/api/v1
+    description: Helios server
+
+paths:
+  /starship/{starship-id}/unload/{space-marine-id}:
+    post:
+      summary: Высадить выбранного космодесантника с корабля
+      description: >
+        Инициирует операцию высадки указанного космодесантника (space-marine-id)
+        с выбранного корабля (starship-id). Операция реализуется через
+        вызов API первого веб-сервиса (SpaceMarine).
+      operationId: unloadSpaceMarineFromStarship
+      parameters:
+        - name: starship-id
+          in: path
+          required: true
+          description: Идентификатор корабля (Java Long, значение больше 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: space-marine-id
+          in: path
+          required: true
+          description: Идентификатор высаживаемого космодесантника (Java Long, значение больше 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      tags:
+        - Starship
+      responses:
+        '200':
+          description: Космодесантник успешно высажен со корабля
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Космодесантник успешно высажен
+        '400':
+          description: Некорректные идентификаторы корабля или космодесантника
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Некорректные идентификаторы корабля или космодесантника
+                  time:
+                    type: string
+                    format: date-time
+        '404':
+          description: Корабль или указанный космодесантник не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 404
+                  message:
+                    type: string
+                    example: Корабль или указанный космодесантник не найден
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка сервера
+                  time:
+                    type: string
+                    format: date-time
+
+  /starship/{starship-id}/unload-all:
+    post:
+      summary: Высадить всех космодесантников с корабля
+      description: >
+        Инициирует операцию высадки всех находящихся на корабле космодесантников.
+        Операция реализуется через вызов API первого веб-сервиса (SpaceMarine).
+      operationId: unloadAllSpaceMarinesFromStarship
+      parameters:
+        - name: starship-id
+          in: path
+          required: true
+          description: Идентификатор корабля (Java Long, значение больше 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      tags:
+        - Starship
+      responses:
+        '200':
+          description: Все космодесантники успешно высажены со корабля
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Все космодесантники успешно высажены
+        '400':
+          description: Некорректный идентификатор корабля
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Некорректный идентификатор корабля
+                  time:
+                    type: string
+                    format: date-time
+        '404':
+          description: Корабль с указанным ID не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 404
+                  message:
+                    type: string
+                    example: Корабль с указанным ID не найден
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка сервера
+                  time:
+                    type: string
+                    format: date-time

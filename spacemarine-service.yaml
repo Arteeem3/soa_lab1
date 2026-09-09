@@ -1,0 +1,860 @@
+openapi: 3.0.4
+info:
+  title: SpaceMarine Collection API
+  version: 1.0.0
+  description: API для управления коллекцией объектов SpaceMarine. Поддерживает базовые CRUD-операции, а также дополнительные операции (среднее health, поиск по подстроке name, фильтрация по health).
+
+servers:
+  - url: https://localhost:8080/api/v1
+    description: Helios server
+
+paths:
+  /space-marines:
+    get:
+      summary: Получение массива элементов коллекции
+      description: >
+        Возвращает массив объектов SpaceMarine. Поддерживает сортировку
+        по любому полю, фильтрацию по любой комбинации полей и постраничный
+        вывод результатов с указанием размера и порядкового номера страницы.
+        Все параметры передаются в URL запроса.
+      operationId: getSpaceMarines
+      parameters:
+        - name: sortBy
+          in: query
+          description: Имя поля для сортировки (например, 'name', 'health', 'coordinates.x')
+          required: false
+          schema:
+            type: string
+            enum:
+              - id
+              - name
+              - creationDate
+              - coordinates.x
+              - coordinates.y
+              - health
+              - heartCount
+              - weaponType
+              - meleeWeapon
+              - chapter.name
+              - chapter.parentLegion
+              - chapter.world
+        - name: sortOrder
+          in: query
+          description: Порядок сортировки — 'asc' (по возрастанию, по умолчанию) или 'desc' (по убыванию)
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - name: page
+          in: query
+          description: Порядковый номер выводимой страницы (начиная с 0)
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: pageSize
+          in: query
+          description: Размер выводимой страницы (количество элементов на странице)
+          required: false
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+        - name: id
+          in: query
+          description: Фильтрация по идентификатору (Java Long)
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: name
+          in: query
+          description: Фильтрация по имени космодесантника (Java String)
+          required: false
+          schema:
+            type: string
+        - name: coordinates.x
+          in: query
+          description: Фильтрация по координате X (Java Integer, максимум 811)
+          required: false
+          schema:
+            type: integer
+            format: int32
+            maximum: 811
+        - name: coordinates.y
+          in: query
+          description: Фильтрация по координате Y (Java Integer)
+          required: false
+          schema:
+            type: integer
+            format: int32
+        - name: creationDate
+          in: query
+          description: Фильтрация по дате создания (Java LocalDateTime, формат ISO-8601)
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: health
+          in: query
+          description: Фильтрация по точному значению здоровья (Java Double)
+          required: false
+          schema:
+            type: number
+            format: double
+            minimum: 0
+            exclusiveMinimum: true
+        - name: heartCount
+          in: query
+          description: Фильтрация по количеству сердец (Java long, от 1 до 3)
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 3
+        - name: weaponType
+          in: query
+          description: Фильтрация по типу стрелкового оружия
+          required: false
+          schema:
+            $ref: '#/components/schemas/Weapon'
+        - name: meleeWeapon
+          in: query
+          description: Фильтрация по типу оружия ближнего боя
+          required: false
+          schema:
+            $ref: '#/components/schemas/MeleeWeapon'
+        - name: chapter.name
+          in: query
+          description: Фильтрация по имени ордена (Java String)
+          required: false
+          schema:
+            type: string
+        - name: chapter.parentLegion
+          in: query
+          description: Фильтрация по родительскому легиону ордена (Java String)
+          required: false
+          schema:
+            type: string
+        - name: chapter.world
+          in: query
+          description: Фильтрация по родному миру ордена (Java String)
+          required: false
+          schema:
+            type: string
+      tags:
+        - SpaceMarine
+      responses:
+        '200':
+          description: Успешный возврат массива элементов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpaceMarinesResponse'
+        '400':
+          description: Некорректные параметры фильтрации, сортировки или пагинации
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Некорректные параметры запроса
+                  time:
+                    type: string
+                    format: date-time
+        '422':
+          description: Семантическая ошибка в параметрах запроса
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 422
+                  message:
+                    type: string
+                    example: Параметры содержат логические противоречия
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка сервера
+                  time:
+                    type: string
+                    format: date-time
+    post:
+      summary: Добавление нового элемента в коллекцию
+      description: >
+        Создает и сохраняет новый объект SpaceMarine в коллекции.
+        Поля id (Java Long) и creationDate (Java LocalDateTime) генерируются
+        сервером автоматически.
+      operationId: createSpaceMarine
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpaceMarineInput'
+      tags:
+        - SpaceMarine
+      responses:
+        '201':
+          description: Элемент успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpaceMarine'
+        '400':
+          description: Некорректный синтаксис JSON или формат данных
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Тело запроса содержит некорректный JSON или неверный формат данных
+                  time:
+                    type: string
+                    format: date-time
+        '422':
+          description: Семантическая ошибка валидации входных данных
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 422
+                  message:
+                    type: string
+                    example: Данные содержат семантические ошибки (например, некорректное значение enum)
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка при создании объекта
+                  time:
+                    type: string
+                    format: date-time
+
+  /space-marines/{id}:
+    get:
+      summary: Получение элемента коллекции по ID
+      description: Возвращает объект SpaceMarine по его уникальному идентификатору (Java Long).
+      operationId: getSpaceMarineById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Уникальный идентификатор космодесантника (Java Long, значение больше 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      tags:
+        - SpaceMarine
+      responses:
+        '200':
+          description: Объект успешно найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpaceMarine'
+        '400':
+          description: Некорректный формат идентификатора
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Предоставлен некорректный параметр ID
+                  time:
+                    type: string
+                    format: date-time
+        '404':
+          description: Объект с данным идентификатором не найден в коллекции
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 404
+                  message:
+                    type: string
+                    example: Объект с указанным ID не найден
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка при получении объекта
+                  time:
+                    type: string
+                    format: date-time
+    put:
+      summary: Обновление существующего элемента коллекции по ID
+      description: Полностью обновляет поля существующего объекта SpaceMarine с указанным идентификатором (Java Long).
+      operationId: updateSpaceMarineById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Уникальный идентификатор обновляемого объекта (Java Long, значение больше 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpaceMarineInput'
+      tags:
+        - SpaceMarine
+      responses:
+        '200':
+          description: Объект успешно обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpaceMarine'
+        '400':
+          description: Некорректный синтаксис JSON или формат идентификатора
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Некорректный ID или формат тела запроса
+                  time:
+                    type: string
+                    format: date-time
+        '404':
+          description: Объект с указанным ID не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 404
+                  message:
+                    type: string
+                    example: Объект с указанным ID не найден
+                  time:
+                    type: string
+                    format: date-time
+        '422':
+          description: Нарушение ограничений целостности данных при обновлении
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 422
+                  message:
+                    type: string
+                    example: Данные обновления содержат семантические ошибки
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка при обновлении объекта
+                  time:
+                    type: string
+                    format: date-time
+    delete:
+      summary: Удаление элемента коллекции по ID
+      description: Удаляет объект SpaceMarine с указанным идентификатором (Java Long) из коллекции.
+      operationId: deleteSpaceMarineById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Уникальный идентификатор удаляемого космодесантника (Java Long, значение больше 0)
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      tags:
+        - SpaceMarine
+      responses:
+        '204':
+          description: Элемент успешно удален из коллекции
+        '400':
+          description: Некорректный формат идентификатора
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Предоставлен некорректный параметр ID
+                  time:
+                    type: string
+                    format: date-time
+        '404':
+          description: Объект с указанным ID не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 404
+                  message:
+                    type: string
+                    example: Объект с указанным ID не найден
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка при удалении объекта
+                  time:
+                    type: string
+                    format: date-time
+
+  /space-marines/health/average:
+    get:
+      summary: Рассчитать среднее значение поля health для всех объектов
+      description: Вычисляет среднее арифметическое значение поля health (Java Double) по всем объектам коллекции SpaceMarine.
+      operationId: getAverageHealth
+      tags:
+        - Operations
+      responses:
+        '200':
+          description: Среднее значение здоровья успешно вычислено
+          content:
+            application/json:
+              schema:
+                type: number
+                format: double
+                description: Среднее арифметическое значение поля health
+                example: 85.5
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка при вычислении среднего
+                  time:
+                    type: string
+                    format: date-time
+
+  /space-marines/search/by-name:
+    get:
+      summary: Вернуть массив объектов, значение поля name которых содержит заданную подстроку
+      description: Выполняет поиск и возвращает массив объектов коллекции, значение поля name (Java String) которых содержит указанную подстроку.
+      operationId: getSpaceMarinesByNameSubstring
+      parameters:
+        - name: substring
+          in: query
+          required: true
+          description: Подстрока для поиска в поле name космодесантника (Java String)
+          schema:
+            type: string
+            minLength: 1
+      tags:
+        - Operations
+      responses:
+        '200':
+          description: Массив найденных объектов космодесантников
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SpaceMarine'
+        '400':
+          description: Обязательный параметр substring не задан или пуст
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Параметр substring обязателен и не может быть пустым
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка при поиске
+                  time:
+                    type: string
+                    format: date-time
+
+  /space-marines/health/greater-than:
+    get:
+      summary: Вернуть массив объектов, значение поля health которых больше заданного
+      description: Фильтрует и возвращает массив объектов коллекции, у которых значение поля health (Java Double) строго больше заданного значения.
+      operationId: getSpaceMarinesByHealthGreaterThan
+      parameters:
+        - name: threshold
+          in: query
+          required: true
+          description: Пороговое значение здоровья (Java Double). Возвращаются объекты со значением health строго больше данного.
+          schema:
+            type: number
+            format: double
+      tags:
+        - Operations
+      responses:
+        '200':
+          description: Массив космодесантников с уровнем здоровья больше заданного
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SpaceMarine'
+        '400':
+          description: Параметр threshold отсутствует или имеет недопустимый формат
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 400
+                  message:
+                    type: string
+                    example: Параметр threshold отсутствует или имеет некорректный формат
+                  time:
+                    type: string
+                    format: date-time
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    format: int32
+                    example: 500
+                  message:
+                    type: string
+                    example: Произошла внутренняя ошибка при фильтрации
+                  time:
+                    type: string
+                    format: date-time
+
+components:
+  schemas:
+    Coordinates:
+      type: object
+      required:
+        - x
+        - y
+      properties:
+        x:
+          type: integer
+          format: int32
+          maximum: 811
+          nullable: false
+          description: Координата X (Java Integer). Максимальное значение поля 811. Поле не может быть null.
+        y:
+          type: integer
+          format: int32
+          nullable: false
+          description: Координата Y (Java Integer). Поле не может быть null.
+
+    Chapter:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Название ордена (Java String). Поле не может быть null, строка не может быть пустой.
+        parentLegion:
+          type: string
+          nullable: true
+          description: Родительский легион ордена (Java String). Поле может быть null.
+        world:
+          type: string
+          nullable: true
+          description: Родной мир ордена (Java String). Поле может быть null.
+
+    Weapon:
+      type: string
+      description: Тип дистанционного оружия космодесантника (Java enum Weapon)
+      enum:
+        - MELTAGUN
+        - BOLT_PISTOL
+        - COMBI_FLAMER
+        - FLAMER
+        - GRAV_GUN
+
+    MeleeWeapon:
+      type: string
+      description: Тип оружия ближнего боя космодесантника (Java enum MeleeWeapon)
+      enum:
+        - CHAIN_SWORD
+        - POWER_SWORD
+        - MANREAPER
+        - LIGHTING_CLAW
+        - POWER_FIST
+
+    SpaceMarineInput:
+      type: object
+      required:
+        - name
+        - coordinates
+        - health
+        - heartCount
+        - weaponType
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Имя космодесантника (Java String). Поле не может быть null, строка не может быть пустой.
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        health:
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+          description: Показатель здоровья (Java Double). Поле не может быть null, значение поля должно быть больше 0.
+        heartCount:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 3
+          description: Количество сердец (Java primitive long). Значение поля должно быть больше 0, максимальное значение поля 3.
+        weaponType:
+          $ref: '#/components/schemas/Weapon'
+        meleeWeapon:
+          $ref: '#/components/schemas/MeleeWeapon'
+          nullable: true
+        chapter:
+          $ref: '#/components/schemas/Chapter'
+          nullable: true
+
+    SpaceMarine:
+      type: object
+      required:
+        - id
+        - name
+        - coordinates
+        - creationDate
+        - health
+        - heartCount
+        - weaponType
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+          description: Уникальный идентификатор (Java Long). Не null, больше 0, уникальное, генерируется автоматически.
+        name:
+          type: string
+          minLength: 1
+          description: Имя космодесантника (Java String). Не null, строка не может быть пустой.
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        creationDate:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Дата создания (Java LocalDateTime). Не null, генерируется автоматически.
+        health:
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+          description: Показатель здоровья (Java Double). Не null, значение больше 0.
+        heartCount:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 3
+          description: Количество сердец (Java primitive long). Значение больше 0, максимум 3.
+        weaponType:
+          $ref: '#/components/schemas/Weapon'
+        meleeWeapon:
+          $ref: '#/components/schemas/MeleeWeapon'
+          nullable: true
+        chapter:
+          $ref: '#/components/schemas/Chapter'
+          nullable: true
+
+    SpaceMarinesResponse:
+      type: object
+      properties:
+        spaceMarines:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpaceMarine'
+        page:
+          type: integer
+          nullable: true
+          description: Текущий номер страницы
+        pageSize:
+          type: integer
+          nullable: true
+          description: Количество элементов на странице
+        totalPages:
+          type: integer
+          nullable: true
+          description: Общее количество страниц
+        totalCount:
+          type: integer
+          nullable: true
+          description: Общее количество элементов
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+        - time
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: HTTP-код ошибки
+        message:
+          type: string
+          description: Текстовое описание ошибки
+        time:
+          type: string
+          format: date-time
+          description: Момент времени возникновения ошибки
