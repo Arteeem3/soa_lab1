@@ -93,11 +93,11 @@ paths:
             format: int32
         - name: creationDate
           in: query
-          description: Фильтрация по дате создания (Java LocalDateTime, формат ISO-8601)
+          description: Фильтрация по дате создания (Java LocalDateTime, формат dd.MM.yyyy HH:mm:ss)
           required: false
           schema:
             type: string
-            format: date-time
+            example: "09.09.2026 14:52:06"
         - name: health
           in: query
           description: Фильтрация по точному значению здоровья (Java Double)
@@ -171,7 +171,7 @@ paths:
                     example: Некорректные параметры запроса
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '422':
           description: Семантическая ошибка в параметрах запроса
           content:
@@ -188,7 +188,7 @@ paths:
                     example: Параметры содержат логические противоречия
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -205,7 +205,7 @@ paths:
                     example: Произошла внутренняя ошибка сервера
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
     post:
       summary: Добавление нового элемента в коллекцию
       description: >
@@ -244,7 +244,7 @@ paths:
                     example: Тело запроса содержит некорректный JSON или неверный формат данных
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '422':
           description: Семантическая ошибка валидации входных данных
           content:
@@ -261,7 +261,7 @@ paths:
                     example: Данные содержат семантические ошибки (например, некорректное значение enum)
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -278,7 +278,7 @@ paths:
                     example: Произошла внутренняя ошибка при создании объекта
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
 
   /space-marines/{id}:
     get:
@@ -319,7 +319,7 @@ paths:
                     example: Предоставлен некорректный параметр ID
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '404':
           description: Объект с данным идентификатором не найден в коллекции
           content:
@@ -336,7 +336,7 @@ paths:
                     example: Объект с указанным ID не найден
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -353,7 +353,7 @@ paths:
                     example: Произошла внутренняя ошибка при получении объекта
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
     put:
       summary: Обновление существующего элемента коллекции по ID
       description: Полностью обновляет поля существующего объекта SpaceMarine с указанным идентификатором (Java Long).
@@ -398,7 +398,7 @@ paths:
                     example: Некорректный ID или формат тела запроса
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '404':
           description: Объект с указанным ID не найден
           content:
@@ -415,7 +415,7 @@ paths:
                     example: Объект с указанным ID не найден
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '422':
           description: Нарушение ограничений целостности данных при обновлении
           content:
@@ -432,7 +432,7 @@ paths:
                     example: Данные обновления содержат семантические ошибки
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -449,7 +449,7 @@ paths:
                     example: Произошла внутренняя ошибка при обновлении объекта
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
     delete:
       summary: Удаление элемента коллекции по ID
       description: Удаляет объект SpaceMarine с указанным идентификатором (Java Long) из коллекции.
@@ -484,7 +484,7 @@ paths:
                     example: Предоставлен некорректный параметр ID
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '404':
           description: Объект с указанным ID не найден
           content:
@@ -501,7 +501,7 @@ paths:
                     example: Объект с указанным ID не найден
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -518,7 +518,7 @@ paths:
                     example: Произошла внутренняя ошибка при удалении объекта
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
 
   /space-marines/health/average:
     get:
@@ -553,7 +553,7 @@ paths:
                     example: Произошла внутренняя ошибка при вычислении среднего
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
 
   /space-marines/search/by-name:
     get:
@@ -595,7 +595,7 @@ paths:
                     example: Параметр substring обязателен и не может быть пустым
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -612,7 +612,7 @@ paths:
                     example: Произошла внутренняя ошибка при поиске
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
 
   /space-marines/health/greater-than:
     get:
@@ -654,7 +654,7 @@ paths:
                     example: Параметр threshold отсутствует или имеет некорректный формат
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -671,7 +671,7 @@ paths:
                     example: Произошла внутренняя ошибка при фильтрации
                   time:
                     type: string
-                    format: date-time
+                    example: "09.09.2026 14:52:06"
 
 components:
   schemas:
@@ -792,9 +792,9 @@ components:
           $ref: '#/components/schemas/Coordinates'
         creationDate:
           type: string
-          format: date-time
+          example: "09.09.2026 14:52:06"
           readOnly: true
-          description: Дата создания (Java LocalDateTime). Не null, генерируется автоматически.
+          description: Дата создания (Java LocalDateTime, формат dd.MM.yyyy HH:mm:ss). Не null, генерируется автоматически.
         health:
           type: number
           format: double
@@ -856,5 +856,5 @@ components:
           description: Текстовое описание ошибки
         time:
           type: string
-          format: date-time
-          description: Момент времени возникновения ошибки
+          example: "09.09.2026 14:52:06"
+          description: Момент времени возникновения ошибки (формат dd.MM.yyyy HH:mm:ss)
