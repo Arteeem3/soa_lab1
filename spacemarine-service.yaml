@@ -78,42 +78,40 @@ paths:
             type: string
         - name: coordinates.x
           in: query
-          description: Фильтрация по координате X (Java Integer, максимум 811)
-          required: false
-          schema:
-            type: integer
-            format: int32
-            maximum: 811
-        - name: coordinates.y
-          in: query
-          description: Фильтрация по координате Y (Java Integer)
-          required: false
-          schema:
-            type: integer
-            format: int32
-        - name: creationDate
-          in: query
-          description: Фильтрация по дате создания (Java LocalDateTime, формат dd.MM.yyyy HH:mm:ss)
-          required: false
-          schema:
-            type: string
-            example: "09.09.2026 14:52:06"
-        - name: health
-          in: query
-          description: Фильтрация по точному значению здоровья (Java Double)
+          description: Фильтрация по координате X (Java Double)
           required: false
           schema:
             type: number
             format: double
-            minimum: 0
-            exclusiveMinimum: true
-        - name: heartCount
+        - name: coordinates.y
           in: query
-          description: Фильтрация по количеству сердец (Java long, от 1 до 3)
+          description: Фильтрация по координате Y (Java Long)
           required: false
           schema:
             type: integer
             format: int64
+        - name: creationDate
+          in: query
+          description: Фильтрация по дате создания (Java Date, формат ISO-8601)
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: health
+          in: query
+          description: Фильтрация по точному значению здоровья (Java Integer)
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: heartCount
+          in: query
+          description: Фильтрация по количеству сердец (Java Integer, от 1 до 3)
+          required: false
+          schema:
+            type: integer
+            format: int32
             minimum: 1
             maximum: 3
         - name: weaponType
@@ -171,7 +169,7 @@ paths:
                     example: Некорректные параметры запроса
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '422':
           description: Семантическая ошибка в параметрах запроса
           content:
@@ -188,7 +186,7 @@ paths:
                     example: Параметры содержат логические противоречия
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -205,12 +203,12 @@ paths:
                     example: Произошла внутренняя ошибка сервера
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
     post:
       summary: Добавление нового элемента в коллекцию
       description: >
         Создает и сохраняет новый объект SpaceMarine в коллекции.
-        Поля id (Java Long) и creationDate (Java LocalDateTime) генерируются
+        Поля id (Java long) и creationDate (Java Date) генерируются
         сервером автоматически.
       operationId: createSpaceMarine
       requestBody:
@@ -244,7 +242,7 @@ paths:
                     example: Тело запроса содержит некорректный JSON или неверный формат данных
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '422':
           description: Семантическая ошибка валидации входных данных
           content:
@@ -261,7 +259,7 @@ paths:
                     example: Данные содержат семантические ошибки (например, некорректное значение enum)
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -278,7 +276,7 @@ paths:
                     example: Произошла внутренняя ошибка при создании объекта
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
 
   /space-marines/{id}:
     get:
@@ -319,7 +317,7 @@ paths:
                     example: Предоставлен некорректный параметр ID
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '404':
           description: Объект с данным идентификатором не найден в коллекции
           content:
@@ -336,7 +334,7 @@ paths:
                     example: Объект с указанным ID не найден
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -353,7 +351,7 @@ paths:
                     example: Произошла внутренняя ошибка при получении объекта
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
     put:
       summary: Обновление существующего элемента коллекции по ID
       description: Полностью обновляет поля существующего объекта SpaceMarine с указанным идентификатором (Java Long).
@@ -398,7 +396,7 @@ paths:
                     example: Некорректный ID или формат тела запроса
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '404':
           description: Объект с указанным ID не найден
           content:
@@ -415,7 +413,7 @@ paths:
                     example: Объект с указанным ID не найден
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '422':
           description: Нарушение ограничений целостности данных при обновлении
           content:
@@ -432,7 +430,7 @@ paths:
                     example: Данные обновления содержат семантические ошибки
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -449,7 +447,7 @@ paths:
                     example: Произошла внутренняя ошибка при обновлении объекта
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
     delete:
       summary: Удаление элемента коллекции по ID
       description: Удаляет объект SpaceMarine с указанным идентификатором (Java Long) из коллекции.
@@ -484,7 +482,7 @@ paths:
                     example: Предоставлен некорректный параметр ID
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '404':
           description: Объект с указанным ID не найден
           content:
@@ -501,7 +499,7 @@ paths:
                     example: Объект с указанным ID не найден
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -518,12 +516,12 @@ paths:
                     example: Произошла внутренняя ошибка при удалении объекта
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
 
   /space-marines/health/average:
     get:
       summary: Рассчитать среднее значение поля health для всех объектов
-      description: Вычисляет среднее арифметическое значение поля health (Java Double) по всем объектам коллекции SpaceMarine.
+      description: Вычисляет среднее арифметическое значение поля health (Java Integer) по всем объектам коллекции SpaceMarine.
       operationId: getAverageHealth
       tags:
         - Operations
@@ -553,7 +551,7 @@ paths:
                     example: Произошла внутренняя ошибка при вычислении среднего
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
 
   /space-marines/search/by-name:
     get:
@@ -595,7 +593,7 @@ paths:
                     example: Параметр substring обязателен и не может быть пустым
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -612,21 +610,21 @@ paths:
                     example: Произошла внутренняя ошибка при поиске
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
 
   /space-marines/health/greater-than:
     get:
       summary: Вернуть массив объектов, значение поля health которых больше заданного
-      description: Фильтрует и возвращает массив объектов коллекции, у которых значение поля health (Java Double) строго больше заданного значения.
+      description: Фильтрует и возвращает массив объектов коллекции, у которых значение поля health (Java Integer) строго больше заданного значения.
       operationId: getSpaceMarinesByHealthGreaterThan
       parameters:
         - name: threshold
           in: query
           required: true
-          description: Пороговое значение здоровья (Java Double). Возвращаются объекты со значением health строго больше данного.
+          description: Пороговое значение здоровья (Java Integer). Возвращаются объекты со значением health строго больше данного.
           schema:
-            type: number
-            format: double
+            type: integer
+            format: int32
       tags:
         - Operations
       responses:
@@ -654,7 +652,7 @@ paths:
                     example: Параметр threshold отсутствует или имеет некорректный формат
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
         '500':
           description: Внутренняя ошибка сервера
           content:
@@ -671,7 +669,7 @@ paths:
                     example: Произошла внутренняя ошибка при фильтрации
                   time:
                     type: string
-                    example: "09.09.2026 14:52:06"
+                    format: date-time
 
 components:
   schemas:
@@ -682,16 +680,15 @@ components:
         - y
       properties:
         x:
-          type: integer
-          format: int32
-          maximum: 811
+          type: number
+          format: double
           nullable: false
-          description: Координата X (Java Integer). Максимальное значение поля 811. Поле не может быть null.
+          description: Координата X (Java Double). Поле не может быть null.
         y:
           type: integer
-          format: int32
+          format: int64
           nullable: false
-          description: Координата Y (Java Integer). Поле не может быть null.
+          description: Координата Y (Java Long). Поле не может быть null.
 
     Chapter:
       type: object
@@ -738,7 +735,7 @@ components:
         - coordinates
         - health
         - heartCount
-        - weaponType
+        - meleeWeapon
       properties:
         name:
           type: string
@@ -747,22 +744,21 @@ components:
         coordinates:
           $ref: '#/components/schemas/Coordinates'
         health:
-          type: number
-          format: double
-          minimum: 0
-          exclusiveMinimum: true
-          description: Показатель здоровья (Java Double). Поле не может быть null, значение поля должно быть больше 0.
+          type: integer
+          format: int32
+          minimum: 1
+          description: Показатель здоровья (Java Integer). Поле не может быть null, значение поля должно быть больше 0.
         heartCount:
           type: integer
-          format: int64
+          format: int32
           minimum: 1
           maximum: 3
-          description: Количество сердец (Java primitive long). Значение поля должно быть больше 0, максимальное значение поля 3.
+          description: Количество сердец (Java Integer). Поле не может быть null, значение поля должно быть больше 0, максимальное значение поля 3.
         weaponType:
           $ref: '#/components/schemas/Weapon'
+          nullable: true
         meleeWeapon:
           $ref: '#/components/schemas/MeleeWeapon'
-          nullable: true
         chapter:
           $ref: '#/components/schemas/Chapter'
           nullable: true
@@ -776,14 +772,14 @@ components:
         - creationDate
         - health
         - heartCount
-        - weaponType
+        - meleeWeapon
       properties:
         id:
           type: integer
           format: int64
           minimum: 1
           readOnly: true
-          description: Уникальный идентификатор (Java Long). Не null, больше 0, уникальное, генерируется автоматически.
+          description: Уникальный идентификатор (Java long). Не null, больше 0, уникальное, генерируется автоматически.
         name:
           type: string
           minLength: 1
@@ -792,26 +788,25 @@ components:
           $ref: '#/components/schemas/Coordinates'
         creationDate:
           type: string
-          example: "09.09.2026 14:52:06"
+          format: date-time
           readOnly: true
-          description: Дата создания (Java LocalDateTime, формат dd.MM.yyyy HH:mm:ss). Не null, генерируется автоматически.
+          description: Дата создания (Java Date). Не null, генерируется автоматически.
         health:
-          type: number
-          format: double
-          minimum: 0
-          exclusiveMinimum: true
-          description: Показатель здоровья (Java Double). Не null, значение больше 0.
+          type: integer
+          format: int32
+          minimum: 1
+          description: Показатель здоровья (Java Integer). Не null, значение больше 0.
         heartCount:
           type: integer
-          format: int64
+          format: int32
           minimum: 1
           maximum: 3
-          description: Количество сердец (Java primitive long). Значение больше 0, максимум 3.
+          description: Количество сердец (Java Integer). Не null, значение больше 0, максимум 3.
         weaponType:
           $ref: '#/components/schemas/Weapon'
+          nullable: true
         meleeWeapon:
           $ref: '#/components/schemas/MeleeWeapon'
-          nullable: true
         chapter:
           $ref: '#/components/schemas/Chapter'
           nullable: true
@@ -856,5 +851,5 @@ components:
           description: Текстовое описание ошибки
         time:
           type: string
-          example: "09.09.2026 14:52:06"
-          description: Момент времени возникновения ошибки (формат dd.MM.yyyy HH:mm:ss)
+          format: date-time
+          description: Момент времени возникновения ошибки

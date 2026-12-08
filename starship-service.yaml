@@ -151,23 +151,6 @@ paths:
                   time:
                     type: string
                     format: date-time
-        '404':
-          description: Корабль с указанным ID не найден
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  code:
-                    type: integer
-                    format: int32
-                    example: 404
-                  message:
-                    type: string
-                    example: Корабль с указанным ID не найден
-                  time:
-                    type: string
-                    format: date-time
         '500':
           description: Внутренняя ошибка сервера
           content:
